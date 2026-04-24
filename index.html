@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stream Overlay Compact - Asta Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: transparent;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .lower-third {
+    position: absolute;
+    bottom: 40px;
+    left: 20px;
+    right: 20px;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .banner {
+    background: linear-gradient(135deg, rgba(10,10,20,0.97), rgba(15,15,30,0.95));
+    border: 1px solid rgba(124,58,237,0.4);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(124,58,237,0.25), 0 10px 40px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  .banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #7c3aed, #06b6d4, #7c3aed, transparent);
+    background-size: 200% auto;
+    animation: shimmer 3s linear infinite;
+  }
+
+  /* Row 1 - Store info + Ticker */
+  .row-1 {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .store-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding-right: 16px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .store-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .store-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .store-sub {
+    font-size: 11px;
+    color: #06b6d4;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* Ticker */
+  .ticker-wrap {
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .ticker {
+    display: inline-flex;
+    gap: 24px;
+    white-space: nowrap;
+    animation: ticker 16s linear infinite;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .ticker-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    flex-shrink: 0;
+  }
+
+  .ticker-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .ticker-price {
+    font-size: 14px;
+    color: #06b6d4;
+    font-weight: 600;
+  }
+
+  .ticker-sep {
+    color: rgba(255,255,255,0.15);
+    font-size: 16px;
+  }
+
+  /* Row 2 - Link + WA */
+  .row-2 {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    gap: 16px;
+  }
+
+  .link-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .link-icon {
+    font-size: 14px;
+  }
+
+  .link-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .link-url {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 24px;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+
+  .wa-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .wa-icon {
+    width: 30px;
+    height: 30px;
+    background: #25d366;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .wa-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: #25d366;
+  }
+
+  /* Live badge */
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 99px;
+    padding: 4px 10px;
+    flex-shrink: 0;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    animation: blink 1s ease-in-out infinite;
+  }
+
+  .live-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #a78bfa;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(124,58,237,0); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lower-third">
+  <div class="banner">
+
+    <!-- Row 1: Store + Ticker -->
+    <div class="row-1">
+      <div class="store-info">
+        <div class="store-icon">⚡</div>
+        <div>
+          <div class="store-name">Asta Store</div>
+          <div class="store-sub">Digital Shop</div>
+        </div>
+      </div>
+
+      <div class="ticker-wrap">
+        <div class="ticker">
+          <!-- Set 1 -->
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Netflix</span><span class="ticker-price">30rb/bln</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">ChatGPT</span><span class="ticker-price">10rb/bln</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">CapCut</span><span class="ticker-price">5rb/35hr</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Alight Motion</span><span class="ticker-price">3rb/thn</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Top Up FF & ML</span><span class="ticker-price">Murah!</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Pulsa All Operator</span><span class="ticker-price">Ready!</span></div>
+          <span class="ticker-sep">•</span>
+          <!-- Set 2 duplicate -->
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Netflix</span><span class="ticker-price">30rb/bln</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">ChatGPT</span><span class="ticker-price">10rb/bln</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">CapCut</span><span class="ticker-price">5rb/35hr</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Alight Motion</span><span class="ticker-price">3rb/thn</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Top Up FF & ML</span><span class="ticker-price">Murah!</span></div>
+          <span class="ticker-sep">•</span>
+          <div class="ticker-item"><div class="ticker-dot"></div><span class="ticker-name">Pulsa All Operator</span><span class="ticker-price">Ready!</span></div>
+        </div>
+      </div>
+
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span class="live-text">LIVE</span>
+      </div>
+    </div>
+
+    <!-- Row 2: Link + WA -->
+    <div class="row-2">
+      <div class="link-wrap">
+        <span class="link-icon">🌐</span>
+        <span class="link-label">Cek di</span>
+        <span class="link-url">astastore.vercel.app</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="wa-wrap">
+        <div class="wa-icon">💬</div>
+        <span class="wa-number">0858-1074-1165</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+  </html>
+          
